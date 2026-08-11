@@ -24,35 +24,30 @@
 define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef %size, i32 noundef %size2) {
 ; AIE2-LABEL: nested:
 ; AIE2:       // %bb.0: // %for.cond3.preheader.lr.ph
-; AIE2-NEXT:    nopb ; mova dc0, #0; nops ; nopxm ; nopv
-; AIE2-NEXT:    nopa ; movx r3, #2
-; AIE2-NEXT:    movxm p2, #.LBB0_2
+; AIE2-NEXT:    nopa ; nopb ; movxm p2, #.LBB0_2
 ; AIE2-NEXT:    lda r2, [p0, #0]
 ; AIE2-NEXT:  .LBB0_1: // %for.cond3.preheader
 ; AIE2-NEXT:    // =>This Loop Header: Depth=1
 ; AIE2-NEXT:    // Child Loop BB0_2 Depth 2
-; AIE2-NEXT:    nopx ; mov r4, dc0
-; AIE2-NEXT:    lshl r4, r4, r3
-; AIE2-NEXT:    mov dj0, r4
-; AIE2-NEXT:    lda p3, [p1, dj0]
+; AIE2-NEXT:    nopb ; lda p3, [p1, #0]; nops ; nopxm ; nopv
+; AIE2-NEXT:    nopx
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    nop
-; AIE2-NEXT:    mova r5, #0
-; AIE2-NEXT:    add.nc r4, r1, #-1
+; AIE2-NEXT:    nop
+; AIE2-NEXT:    nop
+; AIE2-NEXT:    add.nc r3, r1, #-1
 ; AIE2-NEXT:  .LBB0_2: // Block address taken
 ; AIE2-NEXT:    // %for.body6
 ; AIE2-NEXT:    // Parent Loop BB0_1 Depth=1
 ; AIE2-NEXT:    // => This Inner Loop Header: Depth=2
-; AIE2-NEXT:    nopa ; nopb ; lshl r6, r5, r3
-; AIE2-NEXT:    mov dj0, r6
-; AIE2-NEXT:    lda r6, [p3, dj0]
+; AIE2-NEXT:    lda r4, [p3], #4; nopx
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    nop
-; AIE2-NEXT:    jnzd r4, r4, p2
+; AIE2-NEXT:    jnzd r3, r3, p2
 ; AIE2-NEXT:    nop // Delay Slot 5
 ; AIE2-NEXT:    nop // Delay Slot 4
-; AIE2-NEXT:    add r5, r5, #1 // Delay Slot 3
-; AIE2-NEXT:    add r2, r2, r6 // Delay Slot 2
+; AIE2-NEXT:    nop // Delay Slot 3
+; AIE2-NEXT:    add r2, r2, r4 // Delay Slot 2
 ; AIE2-NEXT:    st r2, [p0, #0] // Delay Slot 1
 ; AIE2-NEXT:  // %bb.3: // %for.cond3.for.cond.cleanup5_crit_edge
 ; AIE2-NEXT:    // in Loop: Header=BB0_1 Depth=1
@@ -60,9 +55,9 @@ define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ; AIE2-NEXT:    jnz r0, #.LBB0_1
 ; AIE2-NEXT:    nop // Delay Slot 5
 ; AIE2-NEXT:    nop // Delay Slot 4
-; AIE2-NEXT:    mov r4, dc0 // Delay Slot 3
-; AIE2-NEXT:    add r4, r4, #1 // Delay Slot 2
-; AIE2-NEXT:    mov dc0, r4 // Delay Slot 1
+; AIE2-NEXT:    nop // Delay Slot 3
+; AIE2-NEXT:    nop // Delay Slot 2
+; AIE2-NEXT:    paddb [p1], #4 // Delay Slot 1
 ; AIE2-NEXT:  // %bb.4: // %for.cond.cleanup
 ; AIE2-NEXT:    ret lr
 ; AIE2-NEXT:    nop // Delay Slot 5
@@ -73,36 +68,32 @@ define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ;
 ; AIE2P-LABEL: nested:
 ; AIE2P:       // %bb.0: // %for.cond3.preheader.lr.ph
-; AIE2P-NEXT:    nopa ; nopb ; nopx ; add.nc r1, r1, #-1; nops
-; AIE2P-NEXT:    mova dc0, #0
-; AIE2P-NEXT:    movx r3, #2
+; AIE2P-NEXT:    nopa ; nopb ; nops ; nopx ; add.nc r1, r1, #-1; nopv
 ; AIE2P-NEXT:    movxm p2, #.LBB0_2
+; AIE2P-NEXT:    mova m0, #4; nopx
 ; AIE2P-NEXT:    lda r2, [p0, #0]
 ; AIE2P-NEXT:  .LBB0_1: // %for.cond3.preheader
 ; AIE2P-NEXT:    // =>This Loop Header: Depth=1
 ; AIE2P-NEXT:    // Child Loop BB0_2 Depth 2
-; AIE2P-NEXT:    nops ; mov r4, dc0
-; AIE2P-NEXT:    lshl r4, r4, r3
-; AIE2P-NEXT:    movs dj0, r4
-; AIE2P-NEXT:    lda p3, [p1, dj0]
+; AIE2P-NEXT:    lda p3, [p1, #0]; nopb ; nops ; nopxm ; nopv
+; AIE2P-NEXT:    nopx
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
-; AIE2P-NEXT:    mov r5, r1
-; AIE2P-NEXT:    mova r4, #0
+; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    mov r3, r1
 ; AIE2P-NEXT:  .LBB0_2: // Block address taken
 ; AIE2P-NEXT:    // %for.body6
 ; AIE2P-NEXT:    // Parent Loop BB0_1 Depth=1
 ; AIE2P-NEXT:    // => This Inner Loop Header: Depth=2
-; AIE2P-NEXT:    nopa ; nopb ; lshl r6, r4, r3
-; AIE2P-NEXT:    mov dj0, r6
-; AIE2P-NEXT:    lda r6, [p3, dj0]
+; AIE2P-NEXT:    lda r4, [p3], #4; nopx
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
-; AIE2P-NEXT:    jnzd r5, r5, p2
+; AIE2P-NEXT:    jnzd r3, r3, p2
 ; AIE2P-NEXT:    nop // Delay Slot 5
 ; AIE2P-NEXT:    nop // Delay Slot 4
-; AIE2P-NEXT:    add r4, r4, #1 // Delay Slot 3
-; AIE2P-NEXT:    add r2, r2, r6 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    add r2, r2, r4 // Delay Slot 2
 ; AIE2P-NEXT:    st r2, [p0, #0] // Delay Slot 1
 ; AIE2P-NEXT:  // %bb.3: // %for.cond3.for.cond.cleanup5_crit_edge
 ; AIE2P-NEXT:    // in Loop: Header=BB0_1 Depth=1
@@ -110,9 +101,9 @@ define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ; AIE2P-NEXT:    jnz r0, #.LBB0_1
 ; AIE2P-NEXT:    nop // Delay Slot 5
 ; AIE2P-NEXT:    nop // Delay Slot 4
-; AIE2P-NEXT:    mov r4, dc0 // Delay Slot 3
-; AIE2P-NEXT:    add r4, r4, #1 // Delay Slot 2
-; AIE2P-NEXT:    movs dc0, r4 // Delay Slot 1
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    nop // Delay Slot 2
+; AIE2P-NEXT:    padda [p1], m0 // Delay Slot 1
 ; AIE2P-NEXT:  // %bb.4: // %for.cond.cleanup
 ; AIE2P-NEXT:    ret lr
 ; AIE2P-NEXT:    nop // Delay Slot 5
@@ -123,48 +114,44 @@ define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ;
 ; AIE2PS-LABEL: nested:
 ; AIE2PS:       // %bb.0: // %for.cond3.preheader.lr.ph
-; AIE2PS-NEXT:    addm.nc r1, r1, #-1
-; AIE2PS-NEXT:    mova dn0, #0
+; AIE2PS-NEXT:    nops ; addm.nc r1, r1, #-1
 ; AIE2PS-NEXT:    addm.nc r0, r0, #-1
-; AIE2PS-NEXT:    movx r4, #2
 ; AIE2PS-NEXT:    movxm p2, #.LBB0_2
+; AIE2PS-NEXT:    mova m0, #4
 ; AIE2PS-NEXT:    movxm p3, #.LBB0_1
 ; AIE2PS-NEXT:    lda r2, [p0, #0]
 ; AIE2PS-NEXT:  .LBB0_1: // Block address taken
 ; AIE2PS-NEXT:    // %for.cond3.preheader
 ; AIE2PS-NEXT:    // =>This Loop Header: Depth=1
 ; AIE2PS-NEXT:    // Child Loop BB0_2 Depth 2
-; AIE2PS-NEXT:    nops ; mov r6, dn0
-; AIE2PS-NEXT:    lshl r6, r6, r4
-; AIE2PS-NEXT:    movs dj0, r6
-; AIE2PS-NEXT:    lda p4, [p1, dj0]
+; AIE2PS-NEXT:    lda p4, [p1, #0]; nopb ; nops ; nopxm ; nopv
+; AIE2PS-NEXT:    nopx
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    nop
-; AIE2PS-NEXT:    mov r16, r1
-; AIE2PS-NEXT:    mova r6, #0
+; AIE2PS-NEXT:    nop
+; AIE2PS-NEXT:    nop
+; AIE2PS-NEXT:    mov r4, r1
 ; AIE2PS-NEXT:  .LBB0_2: // Block address taken
 ; AIE2PS-NEXT:    // %for.body6
 ; AIE2PS-NEXT:    // Parent Loop BB0_1 Depth=1
 ; AIE2PS-NEXT:    // => This Inner Loop Header: Depth=2
-; AIE2PS-NEXT:    nopa ; nopb ; lshl r18, r6, r4; nopm ; nops
-; AIE2PS-NEXT:    mov dj0, r18
-; AIE2PS-NEXT:    lda r18, [p4, dj0]
+; AIE2PS-NEXT:    lda r6, [p4], #4; nopb ; nopxm
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    nop
-; AIE2PS-NEXT:    jnzd r16, r16, p2
+; AIE2PS-NEXT:    jnzd r4, r4, p2
 ; AIE2PS-NEXT:    nop // Delay Slot 5
 ; AIE2PS-NEXT:    nop // Delay Slot 4
-; AIE2PS-NEXT:    add r6, r6, #1 // Delay Slot 3
-; AIE2PS-NEXT:    add r2, r2, r18 // Delay Slot 2
+; AIE2PS-NEXT:    nop // Delay Slot 3
+; AIE2PS-NEXT:    add r2, r2, r6 // Delay Slot 2
 ; AIE2PS-NEXT:    st r2, [p0, #0] // Delay Slot 1
 ; AIE2PS-NEXT:  // %bb.3: // %for.cond3.for.cond.cleanup5_crit_edge
 ; AIE2PS-NEXT:    // in Loop: Header=BB0_1 Depth=1
 ; AIE2PS-NEXT:    jnzd r0, r0, p3
 ; AIE2PS-NEXT:    nop // Delay Slot 5
 ; AIE2PS-NEXT:    nop // Delay Slot 4
-; AIE2PS-NEXT:    mov r6, dn0 // Delay Slot 3
-; AIE2PS-NEXT:    add r6, r6, #1 // Delay Slot 2
-; AIE2PS-NEXT:    movs dn0, r6 // Delay Slot 1
+; AIE2PS-NEXT:    nop // Delay Slot 3
+; AIE2PS-NEXT:    nop // Delay Slot 2
+; AIE2PS-NEXT:    padda [p1], m0 // Delay Slot 1
 ; AIE2PS-NEXT:  // %bb.4: // %for.cond.cleanup
 ; AIE2PS-NEXT:    ret lr
 ; AIE2PS-NEXT:    nop // Delay Slot 5
@@ -175,42 +162,39 @@ define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ;
 ; AIE4-LABEL: nested:
 ; AIE4:       // %bb.0: // %for.cond3.preheader.lr.ph
-; AIE4-NEXT:    nopa ; nopx ; addm.nc r4, r1, #-1; nopb ; nops
-; AIE4-NEXT:    mova dn0, #0
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopx ; addm.nc r4, r1, #-1; nopv ; nopv2
 ; AIE4-NEXT:    addm.nc r0, r0, #-1
-; AIE4-NEXT:    movx r6, #2
+; AIE4-NEXT:    mova m0, #4
 ; AIE4-NEXT:    lda r2, [p0, #0]
 ; AIE4-NEXT:  .LBB0_1: // Block address taken
 ; AIE4-NEXT:    // %for.cond3.preheader
 ; AIE4-NEXT:    // =>This Loop Header: Depth=1
 ; AIE4-NEXT:    // Child Loop BB0_2 Depth 2
-; AIE4-NEXT:    nopa ; nopb ; nopx ; mov r16, dn0
-; AIE4-NEXT:    lshl r16, r16, r6
-; AIE4-NEXT:    movs dj0, r16
-; AIE4-NEXT:    lda p2, [p1, dj0]
-; AIE4-NEXT:    mov r18, r4
-; AIE4-NEXT:    mova r16, #0
+; AIE4-NEXT:    lda p2, [p1, #0]
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    mov r6, r4
 ; AIE4-NEXT:  .LBB0_2: // Block address taken
 ; AIE4-NEXT:    // %for.body6
 ; AIE4-NEXT:    // Parent Loop BB0_1 Depth=1
 ; AIE4-NEXT:    // => This Inner Loop Header: Depth=2
-; AIE4-NEXT:    lshl r20, r16, r6
-; AIE4-NEXT:    mov dj0, r20
-; AIE4-NEXT:    lda r20, [p2, dj0]
-; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnzd r18, r18, pc[#.LBB0_2]; nopv ; nopv2
+; AIE4-NEXT:    nopb ; lda r16, [p2], #4
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    jnzd r6, r6, pc[#.LBB0_2]
 ; AIE4-NEXT:    nop // Delay Slot 5
 ; AIE4-NEXT:    nop // Delay Slot 4
-; AIE4-NEXT:    add r16, r16, #1 // Delay Slot 3
-; AIE4-NEXT:    add r2, r2, r20 // Delay Slot 2
-; AIE4-NEXT:    st r2, [p0, #0] // Delay Slot 1
+; AIE4-NEXT:    add r2, r2, r16 // Delay Slot 3
+; AIE4-NEXT:    st r2, [p0, #0] // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 ; AIE4-NEXT:  // %bb.3: // %for.cond3.for.cond.cleanup5_crit_edge
 ; AIE4-NEXT:    // in Loop: Header=BB0_1 Depth=1
 ; AIE4-NEXT:    jnzd r0, r0, pc[#.LBB0_1]
 ; AIE4-NEXT:    nop // Delay Slot 5
 ; AIE4-NEXT:    nop // Delay Slot 4
 ; AIE4-NEXT:    nop // Delay Slot 3
-; AIE4-NEXT:    mov r16, dn0 // Delay Slot 2
-; AIE4-NEXT:    addm.nc dn0, r16, #1 // Delay Slot 1
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    padda [p1], m0 // Delay Slot 1
 ; AIE4-NEXT:  // %bb.4: // %for.cond.cleanup
 ; AIE4-NEXT:    ret lr
 ; AIE4-NEXT:    nop // Delay Slot 5

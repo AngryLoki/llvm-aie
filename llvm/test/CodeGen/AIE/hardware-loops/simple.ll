@@ -20,24 +20,20 @@
 define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef %size) {
 ; AIE2-LABEL: simple:
 ; AIE2:       // %bb.0: // %for.body.lr.ph
-; AIE2-NEXT:    mova r2, #0; nopb ; nopxm ; nops
-; AIE2-NEXT:    add.nc r0, r0, #-1
-; AIE2-NEXT:    mova r3, #2
+; AIE2-NEXT:    nopa ; add.nc r0, r0, #-1
 ; AIE2-NEXT:    movxm p2, #.LBB0_1
 ; AIE2-NEXT:    lda r1, [p0, #0]
 ; AIE2-NEXT:  .LBB0_1: // Block address taken
 ; AIE2-NEXT:    // %for.body
 ; AIE2-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE2-NEXT:    nopb ; nopa ; nops ; lshl r4, r2, r3; nopm ; nopv
-; AIE2-NEXT:    nopa ; mov dj0, r4
-; AIE2-NEXT:    lda r4, [p1, dj0]
+; AIE2-NEXT:    lda r2, [p1], #4; nopb ; nopxm
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    jnzd r0, r0, p2
 ; AIE2-NEXT:    nop // Delay Slot 5
 ; AIE2-NEXT:    nop // Delay Slot 4
-; AIE2-NEXT:    add r2, r2, #1 // Delay Slot 3
-; AIE2-NEXT:    add r1, r1, r4 // Delay Slot 2
+; AIE2-NEXT:    nop // Delay Slot 3
+; AIE2-NEXT:    add r1, r1, r2 // Delay Slot 2
 ; AIE2-NEXT:    st r1, [p0, #0] // Delay Slot 1
 ; AIE2-NEXT:  // %bb.2: // %for.cond.cleanup
 ; AIE2-NEXT:    ret lr
@@ -49,24 +45,20 @@ define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ;
 ; AIE2P-LABEL: simple:
 ; AIE2P:       // %bb.0: // %for.body.lr.ph
-; AIE2P-NEXT:    mova r2, #0; nopb ; nopxm ; nops
-; AIE2P-NEXT:    add.nc r0, r0, #-1
-; AIE2P-NEXT:    mova r3, #2
+; AIE2P-NEXT:    nopx ; add.nc r0, r0, #-1
 ; AIE2P-NEXT:    movxm p2, #.LBB0_1
 ; AIE2P-NEXT:    lda r1, [p0, #0]
 ; AIE2P-NEXT:  .LBB0_1: // Block address taken
 ; AIE2P-NEXT:    // %for.body
 ; AIE2P-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE2P-NEXT:    nopa ; nopb ; nops ; lshl r4, r2, r3; nopm ; nopv
-; AIE2P-NEXT:    nopx ; mov dj0, r4
-; AIE2P-NEXT:    lda r4, [p1, dj0]
+; AIE2P-NEXT:    lda r2, [p1], #4; nopb ; nopxm
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    jnzd r0, r0, p2
 ; AIE2P-NEXT:    nop // Delay Slot 5
 ; AIE2P-NEXT:    nop // Delay Slot 4
-; AIE2P-NEXT:    add r2, r2, #1 // Delay Slot 3
-; AIE2P-NEXT:    add r1, r1, r4 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    add r1, r1, r2 // Delay Slot 2
 ; AIE2P-NEXT:    st r1, [p0, #0] // Delay Slot 1
 ; AIE2P-NEXT:  // %bb.2: // %for.cond.cleanup
 ; AIE2P-NEXT:    ret lr
@@ -78,24 +70,20 @@ define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ;
 ; AIE2PS-LABEL: simple:
 ; AIE2PS:       // %bb.0: // %for.body.lr.ph
-; AIE2PS-NEXT:    mova r4, #0; nopb ; nopxm ; nops
-; AIE2PS-NEXT:    addm.nc r0, r0, #-1
-; AIE2PS-NEXT:    mova r6, #2
+; AIE2PS-NEXT:    nopx ; addm.nc r0, r0, #-1
 ; AIE2PS-NEXT:    movxm p2, #.LBB0_1
 ; AIE2PS-NEXT:    lda r2, [p0, #0]
 ; AIE2PS-NEXT:  .LBB0_1: // Block address taken
 ; AIE2PS-NEXT:    // %for.body
 ; AIE2PS-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r16, r4, r6; nopm ; nopv
-; AIE2PS-NEXT:    nopx ; mov dj0, r16
-; AIE2PS-NEXT:    lda r16, [p1, dj0]
+; AIE2PS-NEXT:    lda r4, [p1], #4; nopb ; nopxm
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    jnzd r0, r0, p2
 ; AIE2PS-NEXT:    nop // Delay Slot 5
 ; AIE2PS-NEXT:    nop // Delay Slot 4
-; AIE2PS-NEXT:    add r4, r4, #1 // Delay Slot 3
-; AIE2PS-NEXT:    add r2, r2, r16 // Delay Slot 2
+; AIE2PS-NEXT:    nop // Delay Slot 3
+; AIE2PS-NEXT:    add r2, r2, r4 // Delay Slot 2
 ; AIE2PS-NEXT:    st r2, [p0, #0] // Delay Slot 1
 ; AIE2PS-NEXT:  // %bb.2: // %for.cond.cleanup
 ; AIE2PS-NEXT:    ret lr
@@ -107,22 +95,19 @@ define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ;
 ; AIE4-LABEL: simple:
 ; AIE4:       // %bb.0: // %for.body.lr.ph
-; AIE4-NEXT:    mova r4, #0; nopb ; nops ; nopxm ; nopv ; nopv2
-; AIE4-NEXT:    addm.nc r0, r0, #-1
-; AIE4-NEXT:    mova r6, #2
-; AIE4-NEXT:    lda r2, [p0, #0]
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; addm.nc r0, r0, #-1; nopv ; nopv2
+; AIE4-NEXT:    nop ; lda r2, [p0, #0]; nopb ; nops ; nopxm ; nopv ; nopv2
 ; AIE4-NEXT:  .LBB0_1: // Block address taken
 ; AIE4-NEXT:    // %for.body
 ; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE4-NEXT:    nopa ; lshl r16, r4, r6; nopm ; nops ; nopb ; nopv
-; AIE4-NEXT:    mov dj0, r16
-; AIE4-NEXT:    lda r16, [p1, dj0]
-; AIE4-NEXT:    jnzd r0, r0, pc[#.LBB0_1]
-; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop ; lda r4, [p1], #4; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnzd r0, r0, pc[#.LBB0_1]; nopv ; nopv2
+; AIE4-NEXT:    nopx // Delay Slot 5
 ; AIE4-NEXT:    nop // Delay Slot 4
-; AIE4-NEXT:    add r4, r4, #1 // Delay Slot 3
-; AIE4-NEXT:    add r2, r2, r16 // Delay Slot 2
-; AIE4-NEXT:    st r2, [p0, #0] // Delay Slot 1
+; AIE4-NEXT:    add r2, r2, r4 // Delay Slot 3
+; AIE4-NEXT:    st r2, [p0, #0] // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 ; AIE4-NEXT:  // %bb.2: // %for.cond.cleanup
 ; AIE4-NEXT:    ret lr
 ; AIE4-NEXT:    nop // Delay Slot 5
