@@ -71,6 +71,7 @@ class SmallBitVector;
 class StoreInst;
 class SwitchInst;
 class TargetLibraryInfo;
+class GetElementPtrInst;
 class Type;
 class VPIntrinsic;
 struct KnownBits;
@@ -875,6 +876,17 @@ public:
   /// Return the preferred addressing mode LSR should make efforts to generate.
   LLVM_ABI AddressingModeKind
   getPreferredAddressingMode(const Loop *L, ScalarEvolution *SE) const;
+
+  /// Return the GEP users that IVUsers should collect instead of \p I, e.g.
+  /// when \p I is a truncation to index size feeding GEP indices in \p L. An
+  /// empty result means \p I is processed normally.
+  LLVM_ABI SmallVector<GetElementPtrInst *>
+  getIVUsersLookThroughCandidates(Instruction *I, const Loop *L) const;
+
+  /// Return true if \p Ty is a valid type for an IV user. LSR is not APInt
+  /// clean and avoids non-native IV types; targets can widen the valid set,
+  /// e.g. to pointer index widths that are not legal integer widths.
+  LLVM_ABI bool isValidIVUserType(Type *Ty) const;
 
   /// Some targets only support masked load/store with a constant mask.
   enum MaskKind {

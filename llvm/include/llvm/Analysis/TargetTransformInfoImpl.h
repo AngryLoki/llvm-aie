@@ -315,6 +315,18 @@ public:
     return TTI::AMK_None;
   }
 
+  virtual SmallVector<GetElementPtrInst *>
+  getIVUsersLookThroughCandidates(Instruction *I, const Loop *L) const {
+    return {};
+  }
+
+  virtual bool isValidIVUserType(Type *Ty) const {
+    // LSR is not APInt clean and avoids non-native IV types.
+    uint64_t Width = Ty->isPointerTy() ? DL.getIndexTypeSizeInBits(Ty)
+                                       : DL.getTypeSizeInBits(Ty);
+    return Width <= 64 && DL.isLegalInteger(Width);
+  }
+
   virtual bool isLegalMaskedStore(Type *DataType, Align Alignment,
                                   unsigned AddressSpace,
                                   TTI::MaskKind MaskKind) const {
